@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>聖誕交換禮物抽籤</title>
-<meta name="claude:search" content="聖誕節現場交換禮物抽籤工具，類似 Secret Santa 抽籤器。確認參加名單後，每個人輪流上台按抽籤，名字跳動後停下，看拿到誰帶來的禮物，最後可以公布全部。畫面是紅色雪夜、聖誕樹和燈串，雪地上排著有花紋包裝紙、緞帶和座號吊牌的禮物盒。">
+<meta name="claude:search" content="聖誕節現場交換禮物抽籤工具，類似 Secret Santa 抽籤器。名單可以貼上或拍照匯入，之後每個人輪流上台按抽籤，名字跳動後停下，看拿到誰帶來的禮物，最後可以公布全部。畫面是紅色雪夜、聖誕樹和燈串，雪地上排著有花紋包裝紙、緞帶和座號吊牌的禮物盒。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--snow:#fbf3ef;--ink:#33121a;--mute:#74525a;--red:#a8142b;--deep:#6d0a1d;--gold:#f3c15a;--pine:#14513f;--line:#e6d0ce}
@@ -58,12 +58,12 @@ h1{font-size:clamp(35px,5.6vw,60px);text-shadow:0 2px 0 #4a0613}
 <style>
 main{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 64px}
 .panel{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 1px 0 #ead6d3,0 18px 40px -26px #6d0a1d80;margin-bottom:34px}
-#setup{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+#setup{display:grid;gap:16px;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
 @media(max-width:900px){#setup{grid-template-columns:1fr 1fr}#add,#draw{grid-column:1/-1}}
 #setup label{display:grid;gap:5px;font-size:15px;font-weight:700}
 #setup input,#setup textarea{width:100%;height:50px;border:1.5px solid #d9bdbc;border-radius:10px;padding:11px 13px;background:#fffdfc;font-size:16px;font-weight:400;resize:none;display:block}
-#add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
-#add button,#draw{min-height:50px}#draw{font-size:18px;padding-inline:30px}
+#add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+#add button,#draw{min-height:50px}@media(max-width:480px){#add{grid-template-columns:minmax(0,1fr) auto}#cam{grid-column:1/-1}}#draw{font-size:18px;padding-inline:30px}
 #msg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px;color:var(--mute)}
 #msg b{color:var(--ink);font-size:17px}
 #msg button{background:none;padding:0 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--red)}
@@ -74,7 +74,7 @@ main{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 64px}
 #bar i::before{content:"";display:block;height:100%;width:var(--p,0%);border-radius:9px;background:repeating-linear-gradient(-45deg,#c21d38 0 9px,#fff 9px 14px,#14513f 14px 23px,#fff 23px 28px);transition:width .4s}
 </style>
 <section class="panel" id="setup" aria-label="抽籤設定">
-  <form id="add"><label for="names">加入同學<textarea id="names" rows="1" placeholder="輸入名字，可一次貼上多個"></textarea></label><button>加入</button></form>
+  <form id="add"><label for="names">加入同學<textarea id="names" rows="1" placeholder="輸入名字，可貼上多個"></textarea></label><button>加入</button><button type="button" id="cam">拍照匯入</button><input type="file" id="photo" accept="image/*" aria-label="選擇名單照片" hidden></form>
   <label for="budget">禮物預算<input type="text" id="budget" maxlength="30"></label>
   <label for="date">交換日期<input type="text" id="date" maxlength="30"></label>
   <button type="button" class="go" id="draw">開始輪流抽</button>
@@ -115,7 +115,7 @@ main{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 64px}
 #all li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 </style>
 <ul id="boxes" aria-label="禮物盒"></ul>
-<p id="none" hidden>名單是空的，先在上面加入同學。</p>
+<p id="none" hidden>名單是空的。在上面輸入名字，或按「拍照匯入」拍一張名單。</p>
 <section class="panel" id="all" hidden><h2>全部結果</h2><ol id="list"></ol><button id="copy">複製結果</button></section>
 </main>
 
@@ -143,6 +143,27 @@ dialog.open .who{animation:pop .45s .15s cubic-bezier(.2,1.6,.5,1) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div id="art"></div><div class="body"><h2 id="dt"></h2><div id="db"></div><div class="btns" id="dbtn"></div></div></dialog>
+
+<style>
+#scan{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);text-align:left;overflow:auto}
+#scan[open]{display:flex;flex-direction:column}
+#scan .top{padding:22px 24px 14px}#scan h2{font-size:26px}#scan p{margin:6px 0 0}
+#work{padding:0 24px 24px}#work i{display:block;height:12px;border-radius:9px;background:#f3e2df;overflow:hidden;margin:14px 0}
+#work i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red);transition:width .2s}
+#rows{list-style:none;margin:0;padding:0 24px;overflow:auto;flex:1 1 auto;min-height:120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px;align-content:start}
+#rows li{display:grid;grid-template-columns:92px 52px minmax(0,1fr) 40px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+#rows canvas{width:92px;height:40px;object-fit:contain;background:#fff;border-radius:6px}
+#rows input{width:100%;height:44px;border:1.5px solid #d9bdbc;border-radius:8px;padding:6px 8px;background:#fff;font-size:17px}
+#rows .chk input:last-of-type{border-color:#c98612;background:#fff3d2}
+#rows button{background:none;padding:0;color:var(--red);font-size:20px;min-height:44px}
+#scan .foot{display:flex;flex-wrap:wrap;gap:10px;padding:16px 24px 22px;border-top:1px solid var(--line)}
+</style>
+<dialog id="scan" aria-labelledby="sh">
+  <div class="top"><h2 id="sh">辨識名單照片</h2><p id="stip"></p></div>
+  <div id="work"><i id="sbar"></i><span id="sstat" role="status"></span></div>
+  <ul id="rows"></ul>
+  <div class="foot"><button class="go" id="useit">加入名單</button><button id="turnit">轉 90 度再辨識</button><button id="reshoot">換一張照片</button><button id="noscan">取消</button></div>
+</dialog>
 
 <script>
 {
@@ -248,6 +269,98 @@ $('add').onsubmit=e=>{e.preventDefault();
   for(const x of t)s.names.includes(x)?dup.push(x):s.names.push(x);
   gone=null;$('names').value='';fail(dup.length?`「${dup.join('、')}」已經在名單裡，同名的人請加上姓氏或暱稱。`:'');render();$('names').focus()};
 $('names').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('add').requestSubmit()}};
+// ---- 拍照匯入：全部在瀏覽器裡辨識，照片不會上傳 ----
+const S=$('scan');let engine=null,shot=null,job=0;
+const stat=(m,p)=>{$('sstat').textContent=m;$('sbar').style.setProperty('--p',p+'%')};
+const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(Error('load '+u))};document.head.append(e)});
+async function loadEngine(){
+  const base=new URL('ocr/',location.href).href,size={'det.ort':4896928,'rec.onnx':16559278},got={};
+  const bytes=async n=>{const q=await fetch(base+n);if(!q.ok)throw Error('load '+n);const rd=q.body.getReader(),parts=[];let len=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got[n]=len+=value.length;
+      const a=Object.values(got).reduce((x,y)=>x+y,0);stat('正在準備辨識工具，第一次會比較久',Math.min(60,a/21456206*60))}
+    const out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out};
+  if(!window.ort)await script(base+'ort.wasm.min.js');
+  if(!window['esearch-ocr'])await script(base+'esearch-ocr.js');
+  ort.env.wasm.wasmPaths=base;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=true;
+  const [det,rec,dic]=await Promise.all([bytes('det.ort'),bytes('rec.onnx'),fetch(base+'dict.txt').then(q=>{if(!q.ok)throw Error('load dict');return q.text()})]);
+  return window['esearch-ocr'].init({ort,det:{input:det},rec:{input:rec,decodeDic:dic,on:(i,_,n)=>stat('正在讀名字',65+(i+1)/n*35)}});
+}
+// 從辨識出的每一格文字裡，找出姓名欄和座號
+function readRoster(cells){
+  const mid=b=>[b.reduce((a,p)=>a+p[0],0)/4,b.reduce((a,p)=>a+p[1],0)/4],med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+  const C=cells.filter(c=>c.text).map(c=>{const [x,y]=mid(c.box);return {t:c.text.replace(/[\s.．、,，:：|]/g,''),m:c.mean||0,box:c.box,x,y,w:c.box[1][0]-c.box[0][0]}}),times={};
+  for(const c of C)times[c.t]=(times[c.t]||0)+1;
+  const stop=/學年|學期|班級|座號|學號|姓名|性別|性别|名單|備註|導師|老師|電話|簽名|點名|學校|日期|科$|年級/;
+  let N=[];
+  for(const c of C){if(stop.test(c.t)||times[c.t]>2)continue;
+    let q=/^([\u3400-\u9fff]{2,4})$/.exec(c.t),no='',nm=q&&q[1];
+    if(!q&&(q=/^(\d{1,3})?\d{0,9}([\u3400-\u9fff]{2,4}?)[男女]?$/.exec(c.t))){nm=q[2];if(/^\d{1,2}\D/.test(c.t))no=c.t.match(/^\d+/)[0]}
+    if(nm)N.push({...c,nm,no})}
+  N.sort((a,b)=>a.y-b.y);
+  const cols=[];
+  for(const n of N){const k=cols.find(k=>{const l=k[k.length-1];return Math.abs(l.x-n.x)<Math.max(l.w,n.w)*.7});k?k.push(n):cols.push([n])}
+  const heads=C.filter(c=>/姓名$/.test(c.t));
+  let use=heads.length?cols.filter(k=>heads.some(h=>Math.abs(h.x-k[0].x)<Math.max(h.w,k[0].w)*1.3&&k[0].y>h.y)):[];
+  if(!use.length)use=cols.filter(k=>k.length>=Math.max(...cols.map(x=>x.length))*.4);
+  use.sort((a,b)=>a[0].x-b[0].x);
+  for(const k of use){
+    const rh=k.length>1?med(k.slice(1).map((n,i)=>n.y-k[i].y)):40,left=Math.max(-1,...use.filter(o=>o!==k&&o[0].x<k[0].x).map(o=>o[0].x));
+    const nums=C.filter(c=>/^\d{1,2}$/.test(c.t)&&+c.t>0&&c.x<k[0].x&&c.x>left);
+    const h=heads.find(h=>Math.abs(h.x-k[0].x)<h.w*1.5),hs=h&&C.filter(c=>c.t==='座號'&&c.x<h.x&&c.x>left).pop();
+    // 照片常拍歪：沿著表格往下，邊走邊修正座號和姓名的高低差
+    const walk=d=>{let hit=0;const got=k.map(n=>{let b=null;for(const c of nums){const e=Math.abs(c.y-n.y-d);if(e<rh*.42&&(!b||e<b.e))b={e,c}}
+      if(!b)return '';hit++;d=(d+b.c.y-n.y)/2;return b.c.t});return {hit,got}};
+    let best=null;
+    for(const d of hs?[hs.y-h.y]:[0,.2,-.2,.4,-.4,.6,-.6,.8,-.8,1,-1].map(v=>v*rh)){const w=walk(d);if(!best||w.hit>best.hit)best=w}
+    const g=best.got.map((v,i)=>+(k[i].no||v)||0);
+    if(g.filter(Boolean).length>=k.length*.5){
+      for(let i=0;i<g.length;i++){const a=i?g[i-1]:0,b=g[i+1]||0;
+        if(b&&b-a===2&&(i||b===2))g[i]=a+1;
+        else if(g[i]&&g[i]<=a)g[i]=0}
+      k.forEach((n,i)=>n.no=g[i]?String(g[i]).padStart(2,'0'):'')}
+  }
+  return use.flat();
+}
+async function scan(){
+  const my=++job;$('work').hidden=false;$('rows').innerHTML='';$('rows').hidden=true;$('useit').hidden=$('turnit').hidden=true;
+  $('stip').textContent='照片只在這台裝置上辨識，不會上傳。';
+  if(!S.open)S.showModal();
+  try{
+    stat('正在準備辨識工具',2);
+    engine??=loadEngine();const e=await engine;if(my!==job)return;
+    stat('正在找表格裡的文字',63);
+    const out=await e.ocr(shot.toDataURL('image/jpeg',.95));if(my!==job)return;
+    show(readRoster(out.src));
+  }catch(err){console.error(err);if(my!==job)return;engine=null;
+    stat(location.protocol==='file:'?'直接點開檔案不能用拍照匯入，請從網址打開這個頁面。':'辨識沒有成功，請確認網路後再試一次。',0)}
+}
+function show(list){
+  $('work').hidden=true;$('rows').hidden=false;$('turnit').hidden=false;$('useit').hidden=!list.length;
+  const low=list.filter(n=>n.m<.95).length;
+  $('stip').textContent=list.length?`找到 ${list.length} 個名字。請每一個都對照左邊的照片，錯字直接改。${low?`黃色的 ${low} 個最不確定，沒標黃的也可能有錯。`:'少見的字特別容易認錯。'}`:'這張照片找不到名字。請把名單拍正、拍近一點，如果照片是橫的，可以轉 90 度再辨識。';
+  for(const n of list){
+    const li=document.createElement('li'),cv=document.createElement('canvas'),no=document.createElement('input'),nm=document.createElement('input'),x=document.createElement('button');
+    const xs=n.box.map(p=>p[0]),ys=n.box.map(p=>p[1]),x0=Math.min(...xs)-6,y0=Math.min(...ys)-4,w=Math.max(...xs)-x0+6,h=Math.max(...ys)-y0+4;
+    cv.width=w*2;cv.height=h*2;cv.getContext('2d').drawImage(shot,x0,y0,w,h,0,0,w*2,h*2);
+    no.value=n.no;no.inputMode='numeric';no.maxLength=3;no.setAttribute('aria-label',n.nm+' 的座號');nm.value=n.nm;nm.maxLength=16;nm.setAttribute('aria-label','姓名');
+    x.textContent='×';x.type='button';x.setAttribute('aria-label','不要加入 '+n.nm);x.onclick=()=>{li.remove();tally()};
+    if(n.m<.95)li.className='chk';li.append(cv,no,nm,x);$('rows').append(li)}
+  tally();
+}
+const tally=()=>{const n=$('rows').children.length;$('useit').textContent=`加入 ${n} 人`;$('useit').hidden=!n};
+$('cam').onclick=()=>$('photo').click();$('reshoot').onclick=()=>$('photo').click();
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);im.src=u;
+  try{await im.decode()}catch(_){URL.revokeObjectURL(u);S.close();return fail('這張照片打不開，請改用 JPG 或 PNG。')}
+  const k=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight));shot=document.createElement('canvas');shot.width=im.naturalWidth*k;shot.height=im.naturalHeight*k;
+  shot.getContext('2d').drawImage(im,0,0,shot.width,shot.height);URL.revokeObjectURL(u);fail();scan()};
+$('turnit').onclick=()=>{const o=shot,c=document.createElement('canvas');c.width=o.height;c.height=o.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(o,0,0);shot=c;scan()};
+$('noscan').onclick=()=>S.close();
+S.addEventListener('close',()=>{job++;shot=null;$('rows').innerHTML=''});
+$('useit').onclick=()=>{const dup=[];
+  for(const li of $('rows').children){const [no,nm]=[...li.querySelectorAll('input')].map(i=>i.value.trim());if(!nm)continue;
+    const x=(no?no.padStart(2,'0')+' ':'')+nm;s.names.includes(x)?dup.push(x):s.names.push(x)}
+  gone=null;fail(dup.length?`「${dup.join('、')}」已經在名單裡，沒有重複加入。`:'');S.close();render()};
 $('undo').onclick=()=>{if(gone){s.names.splice(gone.i,0,gone.x);gone=null;render()}};
 $('clear').onclick=()=>ask('清空整份名單？','<p>所有名字都會移除。</p>',[['清空','go',()=>{s.names=[];gone=null;fail();close()}],['取消','',close]]);
 for(const k of ['budget','date'])$(k).oninput=e=>{s[k]=e.target.value;save();info()};
